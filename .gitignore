@@ -1,0 +1,15 @@
+# Mercurial metadata
+**/.hg/
+**/.hgignore
+**/.hgtags
+**/.hgsub
+**/.hgsubstate
+**/.hg_archival.txt
+**/.hgeol
+
+# Local development files
+/.idea/
+/venv/
+/.venv/
+__pycache__/
+*.py[cod]

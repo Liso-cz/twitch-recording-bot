@@ -1,0 +1,45 @@
+#!/sbin/openrc-run
+
+# *********************************
+#   OpenRC Init Script for Recording Bot
+#
+#   Don't forget to set:
+#       - BASE_DIR variable - path to directory containing recording-bot.sh
+#       - USER variable - user under under whose privileges the scripts will be executed
+# *********************************
+
+ENVIRONMENT=----NAME OF STREAMER-------
+BASE_DIR=-----LOCATION OF recording-bot.sh-------
+
+NAME="recording-bot-$ENVIRONMENT"
+SCRIPT_FILE="$BASE_DIR/recording-bot.sh"
+PIDFILE="$BASE_DIR/bot.pid"
+#SCRIPTNAME=/etc/init.d/$NAME
+USER=------------PROCESS OWNER (USER)--------------------
+
+depend() {
+    #  (Dependency information)
+
+    # NETWORK INTERFACE needs to be up and running
+    # - this might need adjustment depending on your OS/distro
+    need net.venet0
+}
+
+start() {
+    ebegin "Starting $NAME"
+    start-stop-daemon --start --background --quiet --chuid $USER --make-pidfile \
+    --pidfile $PIDFILE --exec $SCRIPT_FILE
+    eend $?
+}
+
+stop() {
+    ebegin "Stopping $NAME"
+    start-stop-daemon --stop --quiet --signal 9 --retry=5 --pidfile $PIDFILE --name $NAME
+    result=$?
+    if [ ! $result -eq 0 ]; then
+        eend 1
+    fi
+
+    rm -f $PIDFILE
+    eend $result
+}
